@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily riddle</title>
+<meta name="claude:search" content="A daily word riddle game for a group. A sphinx asks one riddle a day; the player joins with an invite code, races a timer, takes up to three hints, and gets a weighted score. Shows leaderboards for today and all time, with a turquoise Egyptian look. Similar to Wordle or a daily puzzle.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#23aaa2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2323aaa2'/%3E%3Cpath d='M16 4 29 27H3z' fill='%23efb94a'/%3E%3Cpath d='M16 4 29 27H16z' fill='%23b93a20'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Rokkitt:wght@600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="wrap">
+  <h1>Daily riddle</h1>
+  <p id="who"></p>
+</header>
+
+<main class="wrap">
+  <section class="play" aria-label="Today's riddle">
+    <svg id="sphinx" viewBox="0 0 360 296" role="img" aria-label="A sphinx resting its paws on a stone tablet">
+      <defs>
+        <clipPath id="cloth"><path d="M180 18C122 18 102 58 98 98 92 135 74 170 54 206 51 214 58 218 68 218H292C302 218 309 214 306 206 286 170 268 135 262 98 258 58 238 18 180 18Z"/></clipPath>
+        <clipPath id="faceclip"><path d="M132 88Q180 68 228 88C233 134 224 172 180 192 136 172 127 134 132 88Z"/></clipPath>
+      </defs>
+      <circle class="disc" cx="180" cy="112" r="108"/>
+      <path class="body" d="M92 204H268L300 296H60Z"/>
+      <path class="shade" d="M180 204H268L300 296H180Z"/>
+      <g clip-path="url(#cloth)">
+        <path class="gold" d="M40 0H320V230H40Z"/>
+        <g class="stripes" id="stripes"></g>
+        <path class="shade" d="M180 0H320V230H180Z"/>
+      </g>
+      <g class="collar" fill="none">
+        <path class="c1" d="M124 212Q180 262 236 212"/><path class="c2" d="M116 222Q180 280 244 222"/><path class="c3" d="M108 232Q180 298 252 232"/>
+      </g>
+      <path class="face" d="M126 118q-15-6-14 10 2 16 16 14zM234 118q15-6 14 10-2 16-16 14z"/>
+      <path class="face" d="M132 88Q180 68 228 88C233 134 224 172 180 192 136 172 127 134 132 88Z"/>
+      <path class="shade" clip-path="url(#faceclip)" d="M190 60H240V200H172Q198 150 190 60Z"/>
+      <path class="band" d="M126 98Q180 72 234 98L232 82Q180 56 128 82Z"/>
+      <path class="cobra" d="M173 74C168 58 171 40 180 34 189 40 192 58 187 74Z"/><circle class="gem" cx="180" cy="49" r="4"/>
+      <g class="brows"><path d="M140 114Q154 104 170 113"/><path d="M190 113Q206 104 220 114"/></g>
+      <g class="eyes open">
+        <path class="white" d="M140 128Q155 114 171 129 155 139 140 128ZM189 129Q205 114 220 128 205 139 189 129Z"/>
+        <circle class="iris" cx="156" cy="127" r="6"/><circle class="iris" cx="204" cy="127" r="6"/>
+        <path class="kohl" d="M133 130Q155 110 171 129M227 130Q205 110 189 129"/>
+      </g>
+      <g class="eyes shut"><path class="kohl" d="M135 127Q155 139 171 128M225 127Q205 139 189 128"/></g>
+      <g class="eyes glad"><path class="kohl" d="M137 131Q154 115 170 131M223 131Q206 115 190 131"/></g>
+      <path class="line" d="M176 130Q175 144 171 150 180 157 189 150"/>
+      <path class="mouth calm" d="M163 168Q180 173 197 168"/>
+      <path class="mouth smile" d="M159 164Q180 184 201 164"/>
+      <path class="beard" d="M170 188H190L195 230Q180 240 165 230Z"/>
+      <path class="beardline" d="M169 199H191M168 210H192M167 221H193"/>
+      <g class="paw"><path d="M46 296V262Q46 236 80 236T114 262V296Z"/><path class="line" d="M69 296V276M91 296V276"/></g>
+      <g class="paw"><path d="M246 296V262Q246 236 280 236T314 262V296Z"/><path class="shade" d="M284 236Q314 238 314 262V296H290Z"/><path class="line" d="M269 296V276M291 296V276"/></g>
+    </svg>
+    <div class="tablet" id="tablet" aria-live="polite"></div>
+    <p class="yesterday" id="yesterday" hidden></p>
+  </section>
+
+  <section class="board" aria-labelledby="board-title">
+    <h2 id="board-title">Leaderboard</h2>
+    <div class="tabs" role="group" aria-label="Leaderboard period">
+      <button id="tab-day" type="button" aria-pressed="true">Today</button>
+      <button id="tab-all" type="button" aria-pressed="false">All time</button>
+    </div>
+    <ol id="rows"></ol>
+    <p class="note" id="board-note"></p>
+  </section>
+</main>
+
+<section class="sand">
+  <div class="wrap">
+    <h2>How points work</h2>
+    <p id="rule"></p>
+    <ul id="examples"></ul>
+  </div>
+</section>
+
+<footer id="preview" hidden>
+  <div class="wrap">
+    <p><b>Preview.</b> Sign in is simulated, the coworkers and their scores are made up, and your progress stays in this browser.</p>
+    <button id="next-day" type="button">Skip to tomorrow</button>
+    <button id="reset" type="button">Start over</button>
+  </div>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "sample-1",
+    "question": "I have a spine but no bones, and leaves but no branches. Open me and I speak without a sound. What am I?",
+    "answer": "book",
+    "accept": ["books"],
+    "hints": ["You would find me indoors, often on a shelf.", "My leaves are numbered.", "A library lends me out."]
+  },
+  {
+    "id": "sample-2",
+    "question": "The more of me you take, the more of me you leave behind. What am I?",
+    "answer": "footsteps",
+    "accept": ["footstep", "steps", "step", "footprints", "footprint"],
+    "hints": ["You make me without using your hands.", "Fresh snow shows where I have been.", "You take thousands of me on a good walk."]
+  },
+  {
+    "id": "sample-3",
+    "question": "I answer every time you call, yet I never start a conversation. What am I?",
+    "answer": "echo",
+    "accept": ["echoes", "an echo"],
+    "hints": ["I only ever use your words.", "I like canyons and empty halls.", "I am a sound that comes back."]
+  },
+  {
+    "id": "sample-4",
+    "question": "I get wetter the more I dry. What am I?",
+    "answer": "towel",
+    "accept": ["towels"],
+    "hints": ["I am made of cloth.", "I wait for you outside the shower.", "People take me to the beach to lie on."]
+  },
+  {
+    "id": "sample-5",
+    "question": "I have cities but no houses, rivers but no water, and forests but no trees. What am I?",
+    "answer": "map",
+    "accept": ["maps", "atlas"],
+    "hints": ["I am much smaller than what I show.", "I fold up, though rarely the same way twice.", "You reach for me when you are lost."]
+  },
+  {
+    "id": "sample-6",
+    "question": "I have hands but cannot clap, and a face but cannot smile. What am I?",
+    "answer": "clock",
+    "accept": ["clocks", "watch", "wristwatch"],
+    "hints": ["My hands never stop moving.", "One hand is always quicker than the other.", "You look at me to see if you are late."]
+  }
+]
