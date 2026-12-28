@@ -1,7 +1,7 @@
 import { SCORING, GAME } from './config.js';
 import { score } from './score.js';
 import { dateAt, addDays, riddleNumber } from './day.js';
-import { createBackend } from './backend/index.js';
+import { BackendError, createBackend } from './backend/index.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -32,8 +32,12 @@ async function run(action) {
     await action();
   } catch (e) {
     if (e.code === 'closed') await refresh();
-    say(e.code ? e.message : 'Something went wrong. Please try again.');
-    if (!e.code) console.error(e);
+    if (e instanceof BackendError) say(e.message);
+    else if (/popup-closed|cancelled-popup/.test(e.code)) say('');
+    else {
+      say('Something went wrong. Please try again.');
+      console.error(e);
+    }
   } finally {
     busy = false;
   }
@@ -65,7 +69,7 @@ function drawPlay() {
         <label>Invite code<input id="code" required autocomplete="off" autocapitalize="characters" maxlength="24"></label>
         <label>Name on the leaderboard<input id="nick" required autocomplete="nickname" maxlength="20" value="${esc(session.user.name)}"></label>
         <button class="main">Join the game</button>
-      </form>${backend.preview ? `<p>For this preview the code is <b>${esc(backend.preview.code)}</b>.</p>` : ''}${msg}`;
+      </form>${backend.preview ? `<p>For this preview the code is <b>${esc(backend.preview.code)}</b>.</p>` : `<p class="id">Your player ID is ${esc(session.user.uid)}</p>`}${msg}`;
     $('join').onsubmit = (e) => {
       e.preventDefault();
       const nick = $('nick').value.trim();
@@ -136,6 +140,7 @@ function drawPlay() {
     const text = $('guess').value.trim();
     if (!text) return say('Type an answer first.');
     run(async () => {
+      say('Checking…');
       const r = await backend.guess(today, text);
       attempt = r.attempt;
       if (r.correct) {
@@ -163,6 +168,11 @@ function zoneName() {
 }
 
 async function drawBoard() {
+  if (!session.member) {
+    $('rows').innerHTML = '';
+    $('board-note').textContent = 'Sign in and join to see how everyone is doing.';
+    return;
+  }
   const wanted = period;
   const rows = wanted === 'day' ? await backend.getDayBoard(today) : await backend.getAllTimeBoard();
   if (wanted !== period) return;
@@ -209,6 +219,44 @@ async function refresh() {
   $('yesterday').hidden = !y;
   if (y) $('yesterday').textContent = `Yesterday's answer: ${y.answer}`;
   await drawBoard();
+  $('admin').hidden = !(session.user && backend.admin && (await backend.admin.isAdmin()));
+}
+
+/** The organiser's tools. Riddles are never shown, so the organiser can play too. */
+function wireAdmin() {
+  const tell = (text) => ($('admin-msg').textContent = text);
+  const act = (form, working, action) => {
+    $(form).onsubmit = async (e) => {
+      e.preventDefault();
+      const button = e.submitter ?? $(form).querySelector('button');
+      button.disabled = true;
+      tell(working);
+      try {
+        tell(await action());
+      } catch (err) {
+        console.error(err);
+        tell(err instanceof SyntaxError ? 'That file is not a riddle file.' : 'That did not work. Please try again.');
+      } finally {
+        button.disabled = false;
+      }
+    };
+  };
+  const started = GAME.launchDate < today;
+  $('launch-note').textContent = `Riddle 1 runs on ${GAME.launchDate}${started ? ', which has passed. Change launchDate in js/config.js before loading riddles for a new start' : ''}.`;
+  act('invite-form', 'Creating codes…', async () => {
+    const codes = await backend.admin.createInvites(Number($('invite-count').value));
+    $('codes').value = codes.join('\n');
+    $('codes').hidden = false;
+    return 'Copy these now. Each code lets one person in and lasts 30 days.';
+  });
+  act('riddle-form', 'Loading riddles…', async () => {
+    const list = JSON.parse(await $('riddle-file').files[0].text());
+    if (!Array.isArray(list) || !list.every((r) => r.day >= 1 && r.question && r.answer && r.hints?.length)) {
+      throw new SyntaxError('not a riddle file');
+    }
+    const saved = await backend.admin.importRiddles(list);
+    return `${saved} of ${list.length} riddles saved. Days that have already opened are left as they were.`;
+  });
 }
 
 async function boot() {
@@ -218,14 +266,7 @@ async function boot() {
   }).join('');
   mood('asleep');
   drawScoring();
-  const riddles = await (await fetch('data/riddles.json')).json();
-  let storage = null;
-  try {
-    storage = window.localStorage;
-  } catch {
-    /* blocked: the stand-in keeps state in memory */
-  }
-  backend = createBackend({ riddles, storage });
+  backend = await createBackend();
   if (backend.preview) {
     $('preview').hidden = false;
     for (const [id, act] of [['next-day', 'nextDay'], ['reset', 'reset']]) {
@@ -243,6 +284,7 @@ async function boot() {
     };
   }
   await refresh();
+  if (backend.admin) wireAdmin();
   setInterval(tick, 500);
 }
 

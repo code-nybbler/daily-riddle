@@ -90,6 +90,12 @@ input { font: 600 18px/1.2 Figtree, system-ui, sans-serif; width: 100%; min-heig
 #rows .me small { opacity: 1 }
 .note { font-size: 14px; padding-top: 12px; opacity: .85 }
 
+/* Admin */
+.panel { background: var(--stone); color: var(--ink); border-radius: 10px; padding: 22px 20px; margin-top: 28px; display: grid; gap: 16px }
+.panel form { grid-template-columns: minmax(0, 1fr) auto; align-items: end }
+textarea { font: 600 16px/1.6 ui-monospace, monospace; width: 100%; padding: 10px 14px; color: var(--ink); background: #fffdf7; border: 2px solid var(--ink); border-radius: 8px }
+.id { overflow-wrap: anywhere; font-size: 14px }
+
 /* Scoring */
 .sand { background: var(--sand); color: var(--sand-ink); margin-top: 44px; padding-block: 36px 40px }
 .sand p { max-width: 62ch; margin-top: 10px; font-size: 17px }

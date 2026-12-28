@@ -8,6 +8,13 @@
 <meta name="theme-color" content="#23aaa2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2323aaa2'/%3E%3Cpath d='M16 4 29 27H3z' fill='%23efb94a'/%3E%3Cpath d='M16 4 29 27H16z' fill='%23b93a20'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Rokkitt:wght@600;800&display=swap">
+<script type="importmap">
+{ "imports": {
+  "firebase/app": "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js",
+  "firebase/auth": "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js",
+  "firebase/firestore": "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
+} }
+</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -69,6 +76,23 @@
     <p class="note" id="board-note"></p>
   </section>
 </main>
+
+<section class="wrap" id="admin" aria-labelledby="admin-title" hidden>
+  <div class="panel">
+    <h2 id="admin-title">Run the game</h2>
+    <form id="invite-form">
+      <label>New invite codes, one per person<input id="invite-count" type="number" min="1" max="50" value="10" required></label>
+      <button class="quiet">Create codes</button>
+    </form>
+    <textarea id="codes" readonly rows="6" aria-label="New invite codes" hidden></textarea>
+    <form id="riddle-form">
+      <label>Riddle file<input id="riddle-file" type="file" accept=".json,application/json" required></label>
+      <button class="quiet">Load riddles</button>
+    </form>
+    <p id="launch-note"></p>
+    <p class="msg" id="admin-msg" role="status"></p>
+  </div>
+</section>
 
 <section class="sand">
   <div class="wrap">

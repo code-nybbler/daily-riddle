@@ -1,5 +1,5 @@
-// The page talks to storage only through this interface, so the local stand-in
-// can be swapped for Firebase by changing the import at the bottom.
+// The page talks to storage only through this interface, which has two
+// versions: firebase.js, and local.js as a stand-in until FIREBASE is set in config.js.
 //
 // User    { uid, name }
 // Attempt { date, startedAt, question, hintCount, hints: string[],
@@ -18,7 +18,11 @@
 // getDayBoard(date)          [{ uid, name, score, ms, hints }]  best first
 // getAllTimeBoard()          [{ uid, name, total, solved }]          best first
 //
+// admin (Firebase only)      { isAdmin(), createInvites(count), importRiddles(list) }
+//
 // The backend owns the clock, the hint count and the score. The page only displays them.
+
+import { FIREBASE } from '../config.js';
 
 export class BackendError extends Error {
   constructor(code, message) {
@@ -27,4 +31,15 @@ export class BackendError extends Error {
   }
 }
 
-export { createLocalBackend as createBackend } from './local.js';
+export async function createBackend() {
+  if (FIREBASE) return (await import('./firebase.js')).createBackend(FIREBASE);
+  const { createLocalBackend } = await import('./local.js');
+  const riddles = await (await fetch('data/riddles.json')).json();
+  let storage = null;
+  try {
+    storage = window.localStorage;
+  } catch {
+    /* blocked: the stand-in keeps state in memory */
+  }
+  return createLocalBackend({ riddles, storage });
+}
