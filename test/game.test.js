@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { score } from '../js/score.js';
 import { normalize, isCorrect } from '../js/answer.js';
 import { dateAt, addDays, riddleNumber } from '../js/day.js';
+import { GAME } from '../js/config.js';
 import { createLocalBackend } from '../js/backend/local.js';
 
 const riddles = JSON.parse(readFileSync(new URL('../data/riddles.json', import.meta.url)));
@@ -42,7 +43,7 @@ test('sample riddles are complete', () => {
 test('a full round: join, reveal, hint, wrong guess, solve', async () => {
   const mem = new Map();
   const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
-  let t = Date.parse('2026-12-21T17:00:00Z');
+  let t = Date.parse(`${GAME.launchDate}T17:00:00Z`);
   const make = () => createLocalBackend({ riddles, storage, clock: () => t });
   let b = make();
   const d = dateAt(b.now());

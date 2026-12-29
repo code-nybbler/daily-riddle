@@ -35,7 +35,7 @@ async function run(action) {
     if (e instanceof BackendError) say(e.message);
     else if (/popup-closed|cancelled-popup/.test(e.code)) say('');
     else {
-      say('Something went wrong. Please try again.');
+      say(`Something went wrong. ${problem(e)}`);
       console.error(e);
     }
   } finally {
@@ -79,6 +79,14 @@ function drawPlay() {
         await refresh();
       });
     };
+    return;
+  }
+
+  if (today < GAME.launchDate) {
+    mood('asleep');
+    const day = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }).format(Date.parse(GAME.launchDate));
+    t.innerHTML = `<h2>You're in, ${esc(session.member.name)}.</h2>
+      <p>The first riddle arrives on ${day} at midnight, ${esc(zoneName())}.</p>${msg}`;
     return;
   }
 
@@ -168,16 +176,33 @@ function zoneName() {
 }
 
 async function drawBoard() {
+  try {
+    await loadBoard();
+  } catch (e) {
+    console.error(e);
+    $('rows').innerHTML = '';
+    $('board-note').textContent = `The leaderboard could not load. ${problem(e)}`;
+  }
+}
+
+/** What to tell people when the database refuses something. */
+function problem(e) {
+  if (e.code === 'permission-denied') return 'The database refused access. Its rules may not be published yet.';
+  if (e.code === 'failed-precondition') return `The database is missing an index. ${e.message}`;
+  return 'Check your connection and reload the page.';
+}
+
+async function loadBoard() {
   if (!session.member) {
     $('rows').innerHTML = '';
     $('board-note').textContent = 'Sign in and join to see how everyone is doing.';
     return;
   }
   const wanted = period;
-  const rows = wanted === 'day' ? await backend.getDayBoard(today) : await backend.getAllTimeBoard();
-  if (wanted !== period) return;
   $('tab-day').setAttribute('aria-pressed', wanted === 'day');
   $('tab-all').setAttribute('aria-pressed', wanted === 'all');
+  const rows = wanted === 'day' ? await backend.getDayBoard(today) : await backend.getAllTimeBoard();
+  if (wanted !== period) return;
   $('rows').innerHTML = rows.map((r, i) => `<li${r.uid === session.member?.uid ? ' class="me"' : ''}>
     <span class="rank">${i + 1}</span>
     <span class="name">${esc(r.name)}<small>${wanted === 'day'
@@ -186,7 +211,7 @@ async function drawBoard() {
     <span class="pts">${(wanted === 'day' ? r.score : r.total).toLocaleString('en-US')}</span></li>`).join('');
   $('board-note').textContent = rows.length
     ? (wanted === 'day' ? 'Best score first. Ties go to the faster solve.' : 'Every solved riddle adds to your total.')
-    : 'Nobody has solved it yet. Be the first.';
+    : today < GAME.launchDate ? 'Scores will show up here once the first riddle opens.' : 'Nobody has solved it yet. Be the first.';
 }
 
 function drawScoring() {
@@ -280,7 +305,7 @@ async function boot() {
   for (const [id, p] of [['tab-day', 'day'], ['tab-all', 'all']]) {
     $(id).onclick = () => {
       period = p;
-      drawBoard().catch(console.error);
+      drawBoard();
     };
   }
   await refresh();
@@ -290,5 +315,5 @@ async function boot() {
 
 boot().catch((e) => {
   console.error(e);
-  $('tablet').innerHTML = '<h2>The riddle could not load.</h2><p>Check your connection and reload the page.</p>';
+  $('tablet').innerHTML = `<h2>The riddle could not load.</h2><p>${esc(problem(e))}</p>`;
 });

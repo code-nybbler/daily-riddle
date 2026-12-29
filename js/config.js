@@ -11,10 +11,17 @@ export const GAME = {
   // One time zone for everybody, so the riddle changes at the same moment for all.
   timeZone: 'America/New_York',
   // The day riddle number 1 runs. Set this before loading the riddles.
-  launchDate: '2026-12-21',
+  launchDate: '2027-01-04',
 };
 
-// Paste the web app config from the Firebase console here to go live. These values are
-// not secret; firestore.rules does the protecting. While this is null the site runs as a
-// preview with made-up coworkers.
-export const FIREBASE = null;
+// The web app config from the Firebase console. These values are not secret;
+// firestore.rules does the protecting. Set this to null to run the site as a preview
+// with made-up coworkers.
+export const FIREBASE = {
+  apiKey: 'AIzaSyCWJtNgTeraoiXeTllkuIGxjvLlTUCAsC0',
+  authDomain: 'daily-riddle-e16db.firebaseapp.com',
+  projectId: 'daily-riddle-e16db',
+  storageBucket: 'daily-riddle-e16db.firebasestorage.app',
+  messagingSenderId: '255271385427',
+  appId: '1:255271385427:web:18bda7e90b3a048a9689a6',
+};

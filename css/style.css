@@ -88,7 +88,7 @@ input { font: 600 18px/1.2 Figtree, system-ui, sans-serif; width: 100%; min-heig
 #rows .pts { font: 800 26px/1 var(--slab); font-variant-numeric: tabular-nums }
 #rows .me { background: #23aaa2; color: #0e1235; border-radius: 6px; border-color: transparent }
 #rows .me small { opacity: 1 }
-.note { font-size: 14px; padding-top: 12px; opacity: .85 }
+.note { overflow-wrap: anywhere; font-size: 14px; padding-top: 12px; opacity: .85 }
 
 /* Admin */
 .panel { background: var(--stone); color: var(--ink); border-radius: 10px; padding: 22px 20px; margin-top: 28px; display: grid; gap: 16px }
