@@ -11,7 +11,7 @@ export const GAME = {
   // One time zone for everybody, so the riddle changes at the same moment for all.
   timeZone: 'America/New_York',
   // The day riddle number 1 runs. Set this before loading the riddles.
-  launchDate: '2027-01-04',
+  launchDate: '2026-12-29',
 };
 
 // The web app config from the Firebase console. These values are not secret;
