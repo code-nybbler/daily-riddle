@@ -23,6 +23,19 @@ service cloud.firestore {
     }
 
     // ---------- people ----------
+    // Nickname filter, generated from js/names.js. npm test checks that the two match.
+    function cleanName(name) {
+      return name.matches("[\\p{L}\\p{M}\\p{N} .'_-]+") && cleanFolded(foldName(name));
+    }
+    function foldName(name) {
+      return name.lower().replace("[4áàâäãå]", "a").replace("ç", "c").replace("[3éèêë]", "e").replace("[1líìîï]", "i").replace("ñ", "n").replace("[0óòôöõ]", "o").replace("5", "s").replace("7", "t").replace("[vúùûü]", "u");
+    }
+    function cleanFolded(name) {
+      return !name.replace("[.'_-]+", "").matches(".*(f+u+c+k+|p+h+u+c+k+|c+u+n+t+|n+i+g+g+e+r+|n+i+g+g+a+|f+a+g+g+o+t+|b+i+t+c+h+|w+h+o+r+e+|s+i+u+t+|p+u+s+s+y+|p+e+n+i+s+|u+a+g+i+n+a+|d+i+i+d+o+|j+i+z+z+|b+a+s+t+a+r+d+|a+s+s+h+o+i+e+|a+r+s+e+h+o+i+e+|d+i+c+k+h+e+a+d+|c+o+c+k+s+u+c+k+|b+i+o+w+j+o+b+|h+a+n+d+j+o+b+|b+u+i+i+s+h+i+t+|h+i+t+i+e+r+).*")
+        && !name.replace("[ .'_-]+", " ").matches("(^|.*[^\\p{L}])(f+ u+ c+ k+|p+ h+ u+ c+ k+|c+ u+ n+ t+|n+ i+ g+ g+ e+ r+|n+ i+ g+ g+ a+|f+ a+ g+ g+ o+ t+|b+ i+ t+ c+ h+|w+ h+ o+ r+ e+|s+ i+ u+ t+|p+ u+ s+ s+ y+|p+ e+ n+ i+ s+|u+ a+ g+ i+ n+ a+|d+ i+ i+ d+ o+|j+ i+ z+ z+|b+ a+ s+ t+ a+ r+ d+|a+ s+ s+ h+ o+ i+ e+|a+ r+ s+ e+ h+ o+ i+ e+|d+ i+ c+ k+ h+ e+ a+ d+|c+ o+ c+ k+ s+ u+ c+ k+|b+ i+ o+ w+ j+ o+ b+|h+ a+ n+ d+ j+ o+ b+|b+ u+ i+ i+ s+ h+ i+ t+|h+ i+ t+ i+ e+ r+|a+ s+ s+|a+ s+ s+ e+ s+|a+ r+ s+ e+|a+ n+ a+ i+|a+ n+ u+ s+|b+ o+ o+ b+|b+ o+ o+ b+ s+|c+ o+ c+ k+|c+ o+ c+ k+ s+|c+ o+ o+ n+|c+ u+ m+|c+ h+ i+ n+ k+|d+ i+ c+ k+ s+|f+ a+ g+|f+ a+ g+ s+|f+ c+ k+|h+ o+ m+ o+|m+ i+ i+ f+|n+ a+ z+ i+|n+ a+ z+ i+ s+|o+ r+ g+ a+ s+ m+|p+ a+ k+ i+|p+ i+ s+ s+|p+ o+ r+ n+|p+ o+ r+ n+ o+|p+ o+ r+ n+ s+ t+ a+ r+|r+ a+ p+ e+|r+ a+ p+ e+ r+|r+ a+ p+ i+ s+ t+|r+ e+ t+ a+ r+ d+|r+ e+ t+ a+ r+ d+ e+ d+|s+ e+ x+|s+ e+ x+ y+|s+ h+ i+ t+|s+ h+ i+ t+ s+|s+ h+ i+ t+ t+ y+|s+ h+ i+ t+ h+ e+ a+ d+|s+ h+ i+ t+ f+ a+ c+ e+|s+ p+ i+ c+|t+ i+ t+|t+ i+ t+ s+|t+ i+ t+ t+ i+ e+ s+|t+ r+ a+ n+ n+ y+|t+ w+ a+ t+|w+ a+ n+ k+|w+ a+ n+ k+ e+ r+)([^\\p{L}].*|$)")
+        && !name.replace("[ .'_-]+", " ").matches("(^|.*[^\\p{L}])(a+s+s+|a+s+s+e+s+|a+r+s+e+|a+n+a+i+|a+n+u+s+|b+o+o+b+|b+o+o+b+s+|c+o+c+k+|c+o+c+k+s+|c+o+o+n+|c+u+m+|c+h+i+n+k+|d+i+c+k+s+|f+a+g+|f+a+g+s+|f+c+k+|h+o+m+o+|m+i+i+f+|n+a+z+i+|n+a+z+i+s+|o+r+g+a+s+m+|p+a+k+i+|p+i+s+s+|p+o+r+n+|p+o+r+n+o+|p+o+r+n+s+t+a+r+|r+a+p+e+|r+a+p+e+r+|r+a+p+i+s+t+|r+e+t+a+r+d+|r+e+t+a+r+d+e+d+|s+e+x+|s+e+x+y+|s+h+i+t+|s+h+i+t+s+|s+h+i+t+t+y+|s+h+i+t+h+e+a+d+|s+h+i+t+f+a+c+e+|s+p+i+c+|t+i+t+|t+i+t+s+|t+i+t+t+i+e+s+|t+r+a+n+n+y+|t+w+a+t+|w+a+n+k+|w+a+n+k+e+r+)([^\\p{L}].*|$)");
+    }
+
     // Created by hand in the Firebase console only.
     match /admins/{id} {
       allow get: if request.auth != null && uid() == id;
@@ -63,7 +76,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['name'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1
-        && request.resource.data.name.size() <= 24;
+        && request.resource.data.name.size() <= 24
+        && cleanName(request.resource.data.name);
       allow delete: if isAdmin();
     }
 

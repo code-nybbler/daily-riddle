@@ -132,3 +132,12 @@ test('midnight follows the game time zone through clock changes', () => {
   assert.equal(iso('2027-01-04'), '2027-01-04T05:00:00.000Z');
   assert.equal(iso('2027-03-15'), '2027-03-15T04:00:00.000Z');
 });
+
+test('the nickname filter holds even when the page is bypassed', async () => {
+  const { GOOD, BAD } = await import('../test/names.data.js');
+  const ref = doc(db('ann'), 'profiles/ann');
+  for (const name of GOOD) await yes(setDoc(ref, { name }));
+  for (const name of BAD) await no(setDoc(ref, { name }));
+  await assert.rejects(S('eve').join(codes[5], 'sh1t'), code('bad-name'));
+  await yes(setDoc(ref, { name: 'ann' }));
+});

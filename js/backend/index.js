@@ -9,7 +9,7 @@
 // getSession()               { user: User|null, member: User|null }
 // signIn()                   Google sign in, resolves to User
 // signOut()
-// join(code, name)           checks the invite code, resolves to User; throws BackendError('bad-code')
+// join(code, name)           checks the invite code, resolves to User; throws BackendError('bad-code' or 'bad-name')
 // getAttempt(date)           Attempt, or null if the player has not revealed that riddle
 // start(date)                records the start time once, resolves to Attempt
 // takeHint(date)             records the hint, then resolves to the updated Attempt

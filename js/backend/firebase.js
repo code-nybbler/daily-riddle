@@ -9,6 +9,7 @@ import {
 import { GAME } from '../config.js';
 import { score, byScore } from '../score.js';
 import { normalize } from '../answer.js';
+import { nameProblem } from '../names.js';
 import { addDays, dateAt } from '../day.js';
 import { BackendError } from './index.js';
 
@@ -102,18 +103,21 @@ export function makeBackend(db, auth) {
       if (!uid) throw new BackendError('signed-out', 'Sign in first.');
       const clean = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '');
       const bad = new BackendError('bad-code', 'That code is not right. Check it with whoever invited you.');
+      const nick = name.normalize('NFC').trim();
+      const problem = nameProblem(nick);
+      if (problem) throw new BackendError('bad-name', problem);
       if (!clean) throw bad;
       const b = writeBatch(db);
       b.update(at('invites', clean), { uses: increment(1) });
       b.set(at('members', uid), { code: clean, joinedAt: serverTimestamp() });
-      b.set(at('profiles', uid), { name: name.trim() });
+      b.set(at('profiles', uid), { name: nick });
       try {
         await b.commit();
       } catch (e) {
         if (refused(e) || e.code === 'not-found') throw bad;
         throw e;
       }
-      return { uid, name: name.trim() };
+      return { uid, name: nick };
     },
 
     getAttempt: view,

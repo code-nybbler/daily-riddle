@@ -3,6 +3,7 @@
 import { GAME } from '../config.js';
 import { score, byScore } from '../score.js';
 import { isCorrect, normalize } from '../answer.js';
+import { nameProblem } from '../names.js';
 import { dateAt, addDays, riddleNumber } from '../day.js';
 import { BackendError } from './index.js';
 
@@ -109,7 +110,10 @@ export function createLocalBackend({ riddles, storage, clock = Date.now }) {
       if (normalize(code) !== normalize(PREVIEW_CODE)) {
         throw new BackendError('bad-code', 'That code is not right. Check it with whoever invited you.');
       }
-      state.member = { uid: state.user.uid, name: name.trim() };
+      const nick = name.normalize('NFC').trim();
+      const problem = nameProblem(nick);
+      if (problem) throw new BackendError('bad-name', problem);
+      state.member = { uid: state.user.uid, name: nick };
       save();
       return state.member;
     },
